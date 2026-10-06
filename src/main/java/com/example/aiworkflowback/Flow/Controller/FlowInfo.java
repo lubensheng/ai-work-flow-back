@@ -35,7 +35,6 @@ public class FlowInfo {
 
   @PostMapping("/queryFlowInfo")
   public Message<ReturnFlowInfo> queryFlowInfo(HttpServletRequest request, @RequestBody() QueryFlow queryFlow, @RequestHeader(HttpPublicHeaderStringConstants.userHeaderName) String userName) {
-    request.getClass().getName()
     if (userName != null && queryFlow.getUserName() == null) {
       queryFlow.setUserName(HttpPublicHeaderStringConstants.decodeHeaderValue(userName));
     }
