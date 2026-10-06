@@ -83,7 +83,7 @@ public class FlowExecute {
   @PostMapping("/createConversationId")
   public Message<String> createConversationId(@Valid @RequestBody CreateConversationReq req, @RequestHeader(HttpPublicHeaderStringConstants.userHeaderName) String userName) {
     if (req.getUserName() == null) {
-      req.setUserName(URLDecoder.decode(userName, StandardCharsets.UTF_8));
+      req.setUserName(HttpPublicHeaderStringConstants.decodeHeaderValue(userName));
     }
     return conversationService.createConversationId(req);
   }

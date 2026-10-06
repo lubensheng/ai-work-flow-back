@@ -6,13 +6,17 @@ import com.example.aiworkflowback.Flow.Modal.Dto.ResponseDto;
 import com.example.aiworkflowback.Flow.Modal.Dto.ReturnFlowInfo;
 import com.example.aiworkflowback.Flow.Modal.Dto.SaveFlowDto;
 import com.example.aiworkflowback.Flow.Modal.Entity.FlowConfigEntity;
-import com.example.aiworkflowback.Flow.Modal.Entity.FlowEntity;
 import com.example.aiworkflowback.Flow.Services.impl.FlowConfigServiceImpl;
 import com.example.aiworkflowback.Flow.Services.impl.FlowSaveServiceImpl;
 import com.example.aiworkflowback.Message;
 
+import com.example.aiworkflowback.utils.HttpPublicHeaderStringConstants;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
+
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 
 @RestController
 @RequestMapping("/flow")
@@ -30,9 +34,10 @@ public class FlowInfo {
   }
 
   @PostMapping("/queryFlowInfo")
-  public Message<ReturnFlowInfo> queryFlowInfo(@RequestBody() QueryFlow queryFlow, @RequestHeader("userName") String userName) {
+  public Message<ReturnFlowInfo> queryFlowInfo(HttpServletRequest request, @RequestBody() QueryFlow queryFlow, @RequestHeader(HttpPublicHeaderStringConstants.userHeaderName) String userName) {
+    request.getClass().getName()
     if (userName != null && queryFlow.getUserName() == null) {
-      queryFlow.setUserName(userName);
+      queryFlow.setUserName(HttpPublicHeaderStringConstants.decodeHeaderValue(userName));
     }
     return flowSaveService.queryFlowInfo(queryFlow);
   }
