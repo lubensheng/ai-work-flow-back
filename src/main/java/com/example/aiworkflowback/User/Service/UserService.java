@@ -9,4 +9,5 @@ public interface UserService {
   Message<UserDto> register(UserDto userInfo);
   Message<UserDto> updateUserInfo(UserDto userInfo);
   UserEntity selectUserInfoByUserName(String useName);
+  Message<String> logout(String userName);
 }

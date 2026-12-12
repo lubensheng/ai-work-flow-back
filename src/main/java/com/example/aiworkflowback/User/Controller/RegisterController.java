@@ -4,11 +4,9 @@ import com.example.aiworkflowback.Message;
 import com.example.aiworkflowback.User.Model.Dto.UserDto;
 import com.example.aiworkflowback.User.Model.Entity.UserEntity;
 import com.example.aiworkflowback.User.Service.impl.UserServiceImpl;
+import com.example.aiworkflowback.utils.HttpPublicHeaderStringConstants;
 import jakarta.annotation.Resource;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/role")
@@ -25,5 +23,10 @@ public class RegisterController {
   @PostMapping("/updateUserInfo")
   public Message<UserDto> updateUserInfo(@RequestBody UserDto user) {
     return this.userService.updateUserInfo(user);
+  }
+
+  @PostMapping("/logout")
+  public Message<String> logout(@RequestHeader(HttpPublicHeaderStringConstants.tokenHeaderName) String token) {
+    return this.userService.logout(token);
   }
 }

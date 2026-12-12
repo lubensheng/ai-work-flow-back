@@ -36,11 +36,13 @@ public class UserServiceImpl implements UserService {
       } else if (!Objects.equals(user.password, userInfo.getPassword())) {
         return ReturnMessageUtils.getResponse(HttpCode.ERROR_CODE.getCode(), "密码错误", userInfo);
       }
-      if (Boolean.parseBoolean(stringRedisTemplate.opsForValue().get(userInfo.getUserName()))) {
-        stringRedisTemplate.delete(userInfo.getUserName());
+      if (!Boolean.parseBoolean(stringRedisTemplate.opsForValue().get(userInfo.getUserName()))) {
+        stringRedisTemplate.opsForValue().set(token, userInfo.getUserName(), 30, TimeUnit.DAYS);
+        stringRedisTemplate.opsForValue().set(userInfo.getUserName(), token, 30, TimeUnit.DAYS);
+        userInfo.setToken(token);
+      } else {
+        userInfo.setToken(stringRedisTemplate.opsForValue().get(userInfo.getUserName()));
       }
-      stringRedisTemplate.opsForValue().set(userInfo.getUserName(), token, 30, TimeUnit.MINUTES);
-      userInfo.setToken(token);
       return ReturnMessageUtils.getResponse(HttpCode.SUCCESS_CODE.getCode(), "注册成功", userInfo);
     } catch (Exception e) {
       return ReturnMessageUtils.getResponse(HttpCode.ERROR_CODE.getCode(), e.getMessage(), userInfo);
@@ -71,4 +73,19 @@ public class UserServiceImpl implements UserService {
       return null;
     }
   }
+
+  @Override
+  public Message<String> logout(String token) {
+    try {
+      String userName = stringRedisTemplate.opsForValue().get(token);
+      if (userName != null) {
+        stringRedisTemplate.delete(userName);
+        stringRedisTemplate.delete(token);
+      }
+      return ReturnMessageUtils.getResponse(HttpCode.SUCCESS_CODE.getCode(), "success", null);
+    } catch (Exception e) {
+      return ReturnMessageUtils.getResponse(HttpCode.ERROR_CODE.getCode(), e.getMessage(), null);
+    }
+  }
+
 }
